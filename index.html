@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新聞與商業新聞稿 - 互動學習與練習</title>
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --light-blue: #e6f0ff;
+            --primary-orange: #f39c12;
+            --light-orange: #fdf2e9;
+            --text-dark: #333;
+            --bg-gray: #f8f9fa;
+        }
+        body {
+            /* 使用標楷體/正楷風格，並放大基礎字體 */
+            font-family: "BiauKai", "DFKai-SB", "Kaiti TC", "Kaiti SC", "Iansui", "Microsoft JhengHei", serif;
+            font-size: 20px; 
+            line-height: 1.8;
+            color: var(--text-dark);
+            background-color: var(--bg-gray);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* 懸浮得分板 */
+        #score-board {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 3px solid var(--primary-orange);
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary-orange);
+            z-index: 1000;
+            font-family: sans-serif;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 3px solid var(--primary-blue);
+            padding-bottom: 15px;
+            font-size: 1.8em;
+        }
+        h2 { font-size: 1.5em; }
+        
+        /* 互動知識庫樣式 */
+        .intro-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+        .flip-card {
+            flex: 1;
+            min-width: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            text-align: left;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.active .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            padding: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .flip-card-front { background-color: var(--light-blue); color: var(--primary-blue); }
+        .flip-card-front h3 { font-size: 32px; margin-bottom: 10px; }
+        .flip-card-back {
+            background-color: white;
+            color: var(--text-dark);
+            transform: rotateY(180deg);
+            border: 3px solid var(--primary-blue);
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        /* 文章閱讀區塊 */
+        .game-section {
+            background: #fff;
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+        .instruction {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #d35400;
+            background: #fdf2e9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary-orange);
+            margin-bottom: 25px;
+        }
+        .articles-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .article-box {
+            flex: 1;
+            min-width: 300px;
+            border-radius: 10px;
+            padding: 25px;
+            box-sizing: border-box;
+        }
+        .article-a { background-color: var(--light-orange); border: 2px solid var(--primary-orange); }
+        .article-b { background-color: var(--light-blue); border: 2px solid var(--primary-blue); }
+        .article-title { font-weight: bold; font-size: 1.3em; margin-bottom: 15px; display: flex; align-items: center; }
+        .badge { padding: 5px 15px; border-radius: 20px; color: white; margin-right: 10px; font-family: sans-serif;}
+        .badge-a { background-color: var(--primary-orange); }
+        .badge-b { background-color: var(--primary-blue); }
+        .article-content { font-size: 1em; height: 350px; overflow-y: auto; }
+
+        /* 表格與互動空格樣式 */
+        .comparison-area { display: flex; flex-wrap: wrap; gap: 20px; }
+        .table-box { flex: 1; min-width: 300px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 1.1em;}
+        th, td { border: 2px solid #ddd; padding: 15px; text-align: left; }
+        th { background-color: #f1f1f1; width: 30%; }
+        
+        .empty-slot {
+            display: block;
+            width: 100%;
+            min-height: 50px;
+            background-color: #f9f9f9;
+            border: 2px dashed #aaa;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            line-height: normal;
+            padding: 12px;
+            color: #888;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        .empty-slot.selected {
+            border-color: var(--primary-blue);
+            background-color: var(--light-blue);
+            box-shadow: 0 0 10px rgba(0,86,179,0.3);
+        }
+        
+        /* 答對與答錯的樣式 */
+        .empty-slot.correct {
+            border: 3px solid #28a745;
+            background-color: #d4edda;
+            color: #155724;
+            cursor: default;
+            font-weight: bold;
+        }
+        .empty-slot.wrong {
+            border: 3px solid #dc3545;
+            background-color: #f8d7da;
+            color: #721c24;
+            cursor: pointer;
+        }
+        .empty-slot.wrong:hover {
+            background-color: #f5c6cb;
+        }
+        .empty-slot.wrong:hover::after {
+            content: "\A(點擊退回選項重新選擇)";
+            white-space: pre;
+            font-size: 0.8em;
+            color: #dc3545;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* 選項籌碼庫 */
+        .options-bank {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #eee;
+            border-radius: 12px;
+        }
+        .options-bank h4 { margin-top: 0; font-size: 1.2em; color: var(--primary-blue);}
+        .chips-container { display: flex; flex-wrap: wrap; gap: 15px; }
+        .chip {
+            background-color: white;
+            border: 2px solid var(--primary-blue);
+            color: var(--text-dark);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+            user-select: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .chip:hover { background-color: var(--light-blue); transform: translateY(-2px); }
+        .chip.used { display: none; } /* 使用後直接隱藏 */
+
+        /* 104頁特定樣式 */
+        .purpose-list {
+            background: #fff;
+            padding: 20px 40px;
+            border-radius: 10px;
+            border-left: 6px solid var(--primary-blue);
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .category-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .category-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+        }
+        .cat-1 { border: 3px solid #3498db; background-color: #ebf5fb; }
+        .cat-2 { border: 3px solid #e67e22; background-color: #fdf2e9; }
+        .cat-3 { border: 3px solid #2ecc71; background-color: #e9f7ef; }
+        .category-box h3 { text-align: center; margin-top: 0; }
+        .cat-1 h3 { color: #2980b9; }
+        .cat-2 h3 { color: #d35400; }
+        .cat-3 h3 { color: #27ae60; }
+
+        @media (max-width: 768px) {
+            .flip-card-inner { height: auto; min-height: 400px; }
+            .flip-card-back { position: relative; transform: none; display: none; }
+            .flip-card.active .flip-card-back { display: flex; transform: none; }
+            .flip-card.active .flip-card-front { display: none; }
+            .article-content { height: auto; }
+            #score-board { top: 10px; right: 10px; font-size: 1.2em; padding: 8px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="score-board">⭐ 得分：<span id="score">0</span></div>
+
+<div class="container">
+    <h1>⭐ <span style="color: black; font-weight: bold;">1</span> ⭐ 新聞和商業新聞稿</h1>
+    
+    <div class="intro-section">
+        <div class="flip-card" onclick="this.classList.toggle('active')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front" style="flex-direction: column; justify-content: flex-start; padding-top: 20px;">
+                    <h3 style="font-size: 2em; margin-top: 0; margin-bottom: 5px;">新聞</h3>
+                    <p style="font-family: sans-serif; margin-top: 0; margin-bottom: 15px;">(點擊翻轉查看定義)</p>
+                    <img src="P1.jpg" alt="新聞圖片" style="max-width: 80%; max-height: 60%; object-fit: contain;">
+                </div>
+                <div class="flip-card-back">
+                    <h3 style="color: var(--primary-blue); margin-top: 0;">新聞</h3>
+                    <p>是大眾傳媒對新近發生的事實所作的報道，由<span style="background-color: yellow;">新聞機構的記者</span>採訪後撰寫，經過編輯的審核與修訂，最後刊登出來，具有一定的公信力。新聞的受眾是市民大眾，因此，新聞內容首重求真，不作虛假報道，將<span style="background-color: yellow;">市民大眾所關注的</span>、對市民有影響的<span style="background-color: yellow;">事件</span>，及時<span style="background-color: yellow;">作出報道</span>。受事件影響的人愈多、發生的時間和地點越近、內容越獨特有趣，其新聞價值就越高。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('active')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front" style="background-color: var(--light-orange); color: var(--primary-orange); flex-direction: column; justify-content: flex-start; padding-top: 20px;">
+                    <h3 style="font-size: 2em; margin-top: 0; margin-bottom: 5px;">商業新聞稿</h3>
+                    <p style="font-family: sans-serif; margin-top: 0; margin-bottom: 15px;">(點擊翻轉查看定義)</p>
+                    <img src="P2.jpg" alt="商業新聞稿圖片" style="max-width: 80%; max-height: 60%; object-fit: contain;">
+                </div>
+                <div class="flip-card-back" style="border-color: var(--primary-orange);">
+                    <h3 style="color: var(--primary-orange); margin-top: 0;">商業新聞稿</h3>
+                    <p>是<span style="background-color: yellow;">由政府部門、私人機構、社團等組織所撰寫，然後發給傳媒刊登。</span><span style="background-color: yellow;">它採用新聞報道的模式</span>，向大眾傳遞與發佈機構相關的消息，<span style="background-color: yellow;">以作宣傳</span>。所以，商業新聞稿並非新聞機構撰寫的新聞報道，而是商業機構或政府部門等借用新聞專業、權威和可靠的特點，來達到宣傳推廣的目的。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h1>1.1 新聞與商業新聞稿的比較</h1>
+    
+    <div class="game-section">
+        <div class="instruction">
+            任務一：請判斷下面 A 和 B 兩篇文稿的類型。<br>
+            請點擊下方灰色的「點擊填寫」空格，接著再點選下方題庫的選項。答對可獲1分；若答錯呈現紅叉，可點擊該空格將選項退回重選。
+        </div>
+        
+        <div class="articles-container">
+            <div class="article-box article-a">
+                <div class="article-title"><span class="badge badge-a">A</span> 星耀郵輪退出新春花車巡遊</div>
+                <div class="article-content">
+                    <p>經濟不景，繼海洋世界退出新春花車巡遊，每年都參加巡遊的星耀郵輪，宣佈今年不會參與。星耀郵輪解釋，主要是經濟考慮。雖然如此，旅發局指出，今年參與巡遊的花車依然較去年多，有13輛。</p>
+                    <p>星耀郵輪發言人證實，今年不會派花車參與新春巡遊。她解釋，不參與活動主要出於經濟原因，公司今年有其他市場策略。她補充，若日後經濟好轉，亦會考慮再參與活動，因為花車巡遊在為公司宣傳和提升團隊精神等方面都有幫助。</p>
+                    <p>雖然海洋世界和星耀郵輪相繼退出巡遊，但旅發局指出，本月大年初一晚，仍會有13輛花車參與巡遊，較去年增加4輛。因為今年西班牙首度派花車來港，而日本亦因應今年是「香港日本觀光交流年」增派花車和表演隊伍參加。旅發局指，本週將公佈新春花車巡遊的詳情。</p>
+                </div>
+            </div>
+
+            <div class="article-box article-b">
+                <div class="article-title"><span class="badge badge-b">B</span> 港灣列車增加多用途範圍</div>
+                <div class="article-content">
+                    <p>港灣列車已經完成在車廂增加「多用途範圍」的試驗計劃，期間獲得乘客的正面回應。因此港灣公司決定在所有荃灣、觀塘、港島及將軍澳綫列車增加多用途範圍，以提供更多空間給攜帶行李或有特別需要的乘客。</p>
+                    <p>試驗計劃自去年八月展開，港島綫的其中三列列車增加了六組多用途範圍，這些多用途範圍集中在列車上的兩節車廂內。</p>
+                    <p>港灣公司車務主管李新俊表示，乘客歡迎增加的額外空間，尤其是使用輪椅、攜帶嬰兒手推車或行李的乘客。該公司將於明年開始為這四條路綫的列車增加多用途範圍，屆時將有更多乘客受惠。</p>
+                    <p>現時，荃灣、觀塘、港島及將軍澳綫列車由八節車廂組成，每節車廂均設有一組多用途範圍。在新計劃下，列車中間四節車廂中，每節會增設三個多用途範圍，即一列列車將有總共二十個多用途範圍，更照顧到乘客的不同需要。</p>
+                    <p>此項工程將於今年第三季展開，預計明年年底前完成。同時，港灣今年新訂購的十部列車亦會採用增加多用途範圍的設計，這些列車預計於明年底付運到港，以應付未來乘客數量不斷增長的需要。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison-area">
+            <div class="table-box">
+                <table style="border-top: 5px solid var(--primary-orange);">
+                    <tr><th>文稿類型</th><td><div class="empty-slot" data-answer="新聞報道" onclick="handleSlotClick(this)">點擊填寫</div></td></tr>
+                    <tr><th>寫作目的</th><td>報道與社會及公眾息息相關的事件</td></tr>
+                    <tr><th>內容特點</th><td>報道公正客觀</td></tr>
+                    <tr><th>撰寫人</th><td>記者</td></tr>
+                    <tr><th>發佈途徑</th><td>由傳媒向公眾發佈</td></tr>
+                </table>
+            </div>
+
+            <div class="table-box">
+                <table style="border-top: 5px solid var(--primary-blue);">
+                    <tr><th>文稿類型</th><td><div class="empty-slot" data-answer="商業新聞稿" onclick="handleSlotClick(this)">點擊填寫</div></td></tr>
+                    <tr><th>寫作目的</th><td><div class="empty-slot" data-answer="向大眾傳遞與發佈機構相關的消息，以作宣傳" onclick="handleSlotClick(this)">點擊填寫</div></td></tr>
+                    <tr><th>內容特點</th><td><div class="empty-slot" data-answer="借用新聞專業、權威和可靠的特點" onclick="handleSlotClick(this)">點擊填寫</div></td></tr>
+                    <tr><th>撰寫人</th><td><div class="empty-slot" data-answer="政府部門、私人機構、社團等組織" onclick="handleSlotClick(this)">點擊填寫</div></td></tr>
+                    <tr><th>發佈途徑</th><td><div class="empty-slot" data-answer="發給傳媒刊登" onclick="handleSlotClick(this)">點擊填寫</div></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="options-bank">
+            <h4>1.1 題庫選項：</h4>
+            <div class="chips-container" id="chips-103"></div>
+        </div>
+    </div>
+
+    <h1>1.2 寫作目的</h1>
+    <div class="purpose-list">
+        <ul style="margin: 0; padding-left: 20px;">
+            <li style="margin-bottom: 10px;"><strong>i.</strong> 公佈機構的消息、活動、政策、計劃、人事變動和業務發展，如慈善機構籌款活動的消息，以此加強機構與公眾的聯繫。</li>
+            <li><strong>ii.</strong> 宣傳推廣，例如最新型號流動電話、藍牙耳機的介紹等。</li>
+        </ul>
+    </div>
+
+    <h1>1.3 發佈途徑與特點</h1>
+    <div class="game-section" style="background-color: #fcfcfc;">
+        <div class="instruction" style="background: #e8f4fd; border-color: #3498db; color: #2980b9;">
+            任務二：分類配對挑戰<br>
+            請將下方題庫中屬於商業新聞稿發佈特點的敘述，派發到對應的分類方塊中。玩法與上方相同，答對也可獲分！
+        </div>
+
+        <div class="category-container">
+            <div class="category-box cat-1">
+                <h3>成本低</h3>
+                <div class="empty-slot" data-answer="發佈機構通過傳真、電郵等方法將文稿送交各傳媒機構刊登，成本低廉。" onclick="handleSlotClick(this)">點擊填寫</div>
+            </div>
+            
+            <div class="category-box cat-2">
+                <h3>並非由記者撰寫</h3>
+                <div class="empty-slot" data-answer="一般由機構的公關部門撰寫，但在實際工作情況中，部門主管、活動統籌人員等也常為機構撰寫新聞稿。" onclick="handleSlotClick(this)">點擊填寫</div>
+            </div>
+
+            <div class="category-box cat-3">
+                <h3>傳媒掌握刊登權</h3>
+                <div class="empty-slot" style="margin-bottom: 15px;" data-answer="發佈機構雖然具有發送的主動權，但刊登與否，刊登在甚麼版位，都由傳媒機構決定。" onclick="handleSlotClick(this)">點擊填寫</div>
+                <div class="empty-slot" data-answer="新聞記者有時也會因為篇幅或報道方向等考量，對新聞稿進行改寫、刪減內容或把相關主題的新聞稿並稿處理。" onclick="handleSlotClick(this)">點擊填寫</div>
+            </div>
+        </div>
+
+        <div class="options-bank">
+            <h4 style="color: #2980b9;">1.3 題庫選項：</h4>
+            <div class="chips-container" id="chips-104"></div>
+        </div>
+        
+        <p style="font-size: 0.9em; color: #666; margin-top: 20px; font-family: sans-serif;">
+            * 隨着傳播媒介形式的不斷擴展，不少機構也會在自設的網站，以新聞稿的形式發佈重要消息，主導新聞稿的內容。
+        </p>
+    </div>
+
+</div>
+
+<script>
+    let score = 0;
+    let activeSlot = null;
+
+    // 103頁題庫
+    const options103 = [
+        "新聞報道",
+        "商業新聞稿",
+        "向大眾傳遞與發佈機構相關的消息，以作宣傳",
+        "借用新聞專業、權威和可靠的特點",
+        "政府部門、私人機構、社團等組織",
+        "發給傳媒刊登"
+    ];
+
+    // 104頁題庫
+    const options104 = [
+        "發佈機構通過傳真、電郵等方法將文稿送交各傳媒機構刊登，成本低廉。",
+        "一般由機構的公關部門撰寫，但在實際工作情況中，部門主管、活動統籌人員等也常為機構撰寫新聞稿。",
+        "發佈機構雖然具有發送的主動權，但刊登與否，刊登在甚麼版位，都由傳媒機構決定。",
+        "新聞記者有時也會因為篇幅或報道方向等考量，對新聞稿進行改寫、刪減內容或把相關主題的新聞稿並稿處理。"
+    ];
+
+    // 初始化題庫籌碼
+    function initPool(containerId, optionsArray) {
+        const container = document.getElementById(containerId);
+        // 打亂順序
+        const shuffled = [...optionsArray].sort(() => Math.random() - 0.5);
+        
+        shuffled.forEach(opt => {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.innerText = opt;
+            chip.setAttribute('data-text', opt);
+            chip.onclick = () => selectChip(chip, opt);
+            container.appendChild(chip);
+        });
+    }
+
+    // 點擊空格邏輯
+    function handleSlotClick(slot) {
+        // 如果已經答對鎖定了，點擊無效
+        if (slot.classList.contains('correct')) return;
+
+        // 如果是答錯的狀態，點擊會將選項退回題庫
+        if (slot.classList.contains('wrong')) {
+            const currentText = slot.getAttribute('data-current');
+            
+            // 將格子重置為初始狀態
+            slot.innerHTML = "點擊填寫";
+            slot.className = 'empty-slot';
+            slot.removeAttribute('data-current');
+            
+            // 找回對應的籌碼並顯示出來
+            document.querySelectorAll('.chip').forEach(c => {
+                if (c.getAttribute('data-text') === currentText) {
+                    c.classList.remove('used');
+                }
+            });
+            return; // 退回後直接結束
+        }
+
+        // 如果格子是空的，將其設為「選擇狀態」
+        document.querySelectorAll('.empty-slot').forEach(s => s.classList.remove('selected'));
+        slot.classList.add('selected');
+        activeSlot = slot;
+    }
+
+    // 點擊籌碼(選項)邏輯，包含即時批改
+    function selectChip(chip, text) {
+        if (!activeSlot) {
+            alert("請先點選上方想要填寫的「點擊填寫」空格！");
+            return;
+        }
+
+        const correctAnswer = activeSlot.getAttribute('data-answer');
+        const isCorrect = (text === correctAnswer);
+
+        // 填入文字並記錄
+        activeSlot.setAttribute('data-current', text);
+        
+        if (isCorrect) {
+            // 答對的視覺回饋
+            activeSlot.innerHTML = text + ' <span style="color: #155724; font-family: sans-serif; font-size: 1.2em;">✔</span>';
+            activeSlot.className = 'empty-slot correct';
+            
+            // 加分
+            score++;
+            document.getElementById('score').innerText = score;
+            
+        } else {
+            // 答錯的視覺回饋
+            activeSlot.innerHTML = text + ' <span style="color: #721c24; font-family: sans-serif; font-size: 1.2em;">✘</span>';
+            activeSlot.className = 'empty-slot wrong';
+        }
+
+        // 隱藏該籌碼
+        chip.classList.add('used');
+        activeSlot = null; // 重置選擇狀態
+    }
+
+    // 頁面載入時初始化
+    window.onload = () => {
+        initPool('chips-103', options103);
+        initPool('chips-104', options104);
+    };
+</script>
+
+</body>
+</html>
