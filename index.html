@@ -256,8 +256,11 @@
         .cat-2 h3 { color: #d35400; }
         .cat-3 h3 { color: #27ae60; }
 
+        /* 手機版特定修改區域 */
         @media (max-width: 768px) {
             .flip-card-inner { height: auto; min-height: 400px; }
+            .flip-card.active .flip-card-inner { transform: none; } /* 取消手機版3D翻轉，防止內容隱藏 */
+            .flip-card-front { position: relative; } /* 讓正面能撐開高度 */
             .flip-card-back { position: relative; transform: none; display: none; }
             .flip-card.active .flip-card-back { display: flex; transform: none; }
             .flip-card.active .flip-card-front { display: none; }
